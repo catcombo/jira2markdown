@@ -140,3 +140,24 @@ text after table
         assert convert("  \n|header") == "  \n|header|\n|---|\n"
         assert convert("  \n \t \n|header") == "  \n \t \n|header|\n|---|\n"
         assert convert("  \n text \n|header") == "  \n text \n\n|header|\n|---|\n"
+
+    def test_only_empty_rows(self):
+        # Rows made only of separators are not a table: Jira displays them as plain text
+        assert convert("|") == "|"
+        assert convert("|\n||\n") == "|\n||\n"
+        assert (
+            convert(
+                """
+Lorem ipsum dolor sit amet.
+|
+||
+Consectetur adipiscing elit.
+""",
+            )
+            == """
+Lorem ipsum dolor sit amet.
+|
+||
+Consectetur adipiscing elit.
+"""
+        )
