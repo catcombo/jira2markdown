@@ -186,6 +186,26 @@ Some text
 """
         )
 
+    def test_item_followed_by_empty_table_row(self):
+        # A line holding only table separators after a list item is not a table:
+        # Jira displays it as plain text, as part of the item
+        assert (
+            convert(
+                """
+* Lorem ipsum
+|
+* Dolor sit amet
+||
+""",
+            )
+            == """
+- Lorem ipsum
+  |
+- Dolor sit amet
+  ||
+"""
+        )
+
 
 class TestOrderedList:
     def test_bullets(self):
