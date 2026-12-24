@@ -107,6 +107,7 @@ convert(
 |`[^attachment.ext]`|`[attachment.ext](attachment.ext)`|
 |`[http://www.example.com]`|`<http://www.example.com>`|
 |`[Example\|http://example.com]`|`[Example](http://example.com)`|
+|`[Example\|http://example.com\|smart-link]`|`[Example](http://example.com)`|
 |`[mailto:box@example.com]`|`<box@example.com>`|
 |`[file:///c:/temp/foo.txt]`|Not converted|
 |`{anchor:anchorname}`|Not converted|

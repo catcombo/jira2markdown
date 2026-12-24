@@ -58,6 +58,9 @@ class Link(AbstractMarkup):
             url = self.markup.transform_string(url)
             return rf"[{alias}\|{url}]" if alias else f"[{url}]"
 
+        # What follows the address is a link tip or a display hint, such as "smart-link"
+        url = url.partition("|")[0]
+
         return f"[{alias}]({url})" if len(alias) > 0 else f"<{url}>"
 
     @property
