@@ -19,6 +19,15 @@ class TestLink:
     def test_alias(self):
         assert convert("[Example text|http://example.com]") == "[Example text](http://example.com)"
 
+    def test_tip(self):
+        assert convert("[Example text|http://example.com|smart-link]") == "[Example text](http://example.com)"
+        assert (
+            convert("[http://example.com|http://example.com|smart-card]") == "[http://example.com](http://example.com)"
+        )
+        assert convert("[Example text|http://example.com/?q=1|Link tip] text") == (
+            "[Example text](http://example.com/?q=1) text"
+        )
+
     def test_text(self):
         assert convert("[Text in square brackets]") == "[Text in square brackets]"
         assert convert("[Some text|]") == r"[Some text\|]"
