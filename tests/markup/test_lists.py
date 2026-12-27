@@ -3,6 +3,14 @@ from jira2markdown import convert
 
 
 class TestUnorderedList:
+    def test_repeated_numbered_markers_under_bullets(self):
+        assert convert("* a\n* bulleted\n## with\n## nested\n## numbered\n* list") == (
+            "- a\n- bulleted\n  1. with\n  1. nested\n  1. numbered\n- list"
+        )
+
+    def test_repeated_markers_need_a_parent(self):
+        assert convert("* first\n### skipped level\n\n## separate") == "- first\n### skipped level\n\n## separate"
+
     def test_bullets(self):
         assert (
             convert(
@@ -208,6 +216,16 @@ Some text
 
 
 class TestOrderedList:
+    def test_repeated_bullet_markers_under_numbers(self):
+        assert convert("# a\n# numbered\n** with\n** nested\n** bullet\n# list") == (
+            "1. a\n1. numbered\n   - with\n   - nested\n   - bullet\n1. list"
+        )
+
+    def test_repeated_mixed_markers_follow_parent_widths(self):
+        assert convert("# outer\n** middle\n### inner\ncontinuation\n## sibling\n# last") == (
+            "1. outer\n   - middle\n     1. inner\n        continuation\n   1. sibling\n1. last"
+        )
+
     def test_bullets(self):
         assert (
             convert(
