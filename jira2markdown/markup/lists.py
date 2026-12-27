@@ -3,6 +3,7 @@ import re
 from pyparsing import (
     Char,
     Combine,
+    FollowedBy,
     LineEnd,
     LineStart,
     Literal,
@@ -31,17 +32,20 @@ class ListIndentState:
 
 
 class ListIndent(Token):
-    def __init__(self, indent_state: ListIndentState, tokens: str):
+    def __init__(self, indent_state: ListIndentState, tokens: str, nested_token: str):
         super().__init__()
 
         self.indent_state = indent_state
         self.tokens = tokens
+        self.nested_token = nested_token
 
     def parseImpl(self, instring, loc, doActions=True):
         exprs = []
-        for token in self.tokens:
-            for indent in range(self.indent_state.indent + 1, max(0, self.indent_state.indent - 2), -1):
+        for indent in range(self.indent_state.indent + 1, max(0, self.indent_state.indent - 2), -1):
+            for token in self.tokens:
                 exprs.append(Literal(token * indent + " "))
+            if indent > 1:
+                exprs.append(Literal(self.nested_token * indent + " "))
 
         loc, result = MatchFirst(exprs).parseImpl(instring, loc, doActions)
         self.indent_state.indent = len(result[0]) - 1
@@ -64,19 +68,28 @@ class List(AbstractMarkup):
 
     def action(self, tokens: ParseResults) -> str:
         result = []
+        previous = ""
 
         for line in tokens:
             bullets, text = line.split(" ", maxsplit=1)
 
-            nested_indent = 0
-            while bullets[0] == self.nested_token:
-                nested_indent += 1
-                bullets = bullets[1:]
+            # Jira allows both "#*" and "**" for a bullet under a numbered item.
+            # With repeated markers, inherit the parent markers from the preceding row.
+            if bullets[0] == bullets[-1]:
+                bullets = previous[: len(bullets) - 1] + bullets[-1]
+            previous = bullets
 
-            count = nested_indent * self.nested_indent + len(bullets) * self.indent
+            nested = bullets.count(self.nested_token)
+            count = nested * self.nested_indent + (len(bullets) - nested) * self.indent
+            if bullets[-1] == self.nested_token:
+                bullet = "1." if self.nested_token == "#" else "-"
+                indent = self.nested_indent
+            else:
+                bullet = self.bullet
+                indent = self.indent
 
             line_padding = " " * count
-            item_padding = " " * (count - self.indent) + self.bullet + " "
+            item_padding = " " * (count - indent) + bullet + " "
             text = self.markup.transform_string(text).splitlines() or [""]
 
             result.append(
@@ -97,8 +110,8 @@ class List(AbstractMarkup):
             LineStart()
             + Optional(WHITESPACE).suppress()
             + Combine(
-                Optional(self.nested_token, default="")
-                + ListIndent(self.indent_state, self.tokens)
+                Optional(self.nested_token + FollowedBy(Char(self.tokens)), default="")
+                + ListIndent(self.indent_state, self.tokens, self.nested_token)
                 + SkipTo(
                     EOL + Optional(WHITESPACE) + Char(self.nested_token + self.tokens) | LIST_BREAK,
                     ignore=IGNORE,
