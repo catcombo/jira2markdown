@@ -1,5 +1,6 @@
 import re
 from string import punctuation
+from urllib.parse import quote
 
 from pyparsing import (
     CaselessLiteral,
@@ -82,7 +83,7 @@ class Url(AbstractMarkup):
 
 class Attachment(AbstractMarkup):
     def action(self, tokens: ParseResults) -> str:
-        return f"[{tokens.filename}]({tokens.filename})"
+        return f"[{tokens.filename}]({quote(tokens.filename)})"
 
     @property
     def expr(self) -> ParserElement:

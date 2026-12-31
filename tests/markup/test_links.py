@@ -29,6 +29,15 @@ class TestAttachment:
     def test_basic_conversion(self):
         assert convert("[^attachment.ext]") == "[attachment.ext](attachment.ext)"
 
+    def test_filename_with_spaces(self):
+        assert convert("[^report draft.pdf]") == "[report draft.pdf](report%20draft.pdf)"
+
+    def test_filename_with_literal_percent(self):
+        assert convert("[^report%20draft.pdf]") == "[report%20draft.pdf](report%2520draft.pdf)"
+
+    def test_filename_with_parentheses_and_hash(self):
+        assert convert("[^report (v2)#.pdf]") == "[report (v2)#.pdf](report%20%28v2%29%23.pdf)"
+
 
 class TestMention:
     USERNAMES = {
