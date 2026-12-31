@@ -11,6 +11,7 @@
   * [Conversion tables](#conversion-tables)
     * [Headings](#headings)
     * [Text Effects](#text-effects)
+    * [Emoticons](#emoticons)
     * [Text Breaks](#text-breaks)
     * [Links](#links)
     * [Lists](#lists)
@@ -90,6 +91,39 @@ convert(
 |`bq. Some block quoted text`|`> Some block quoted text`|
 |`{quote}Content to be quoted{quote}`|`> Content to be quoted`|
 |`{color:red}red text!{color}`|`<font color="red">red text!</font>`|
+
+## Emoticons
+
+Jira emoticons at the start of text or after whitespace become emoji shortcodes.
+Punctuation can follow an emoticon. Text such as `f(x)` and `:Python` stays unchanged.
+To keep standalone tokens such as `(x)` as text, remove `Emoticon` from the default
+[`MarkupElements`](#customization) list.
+
+| Jira | Markdown |
+|------|----------|
+|`:)`|`:slightly_smiling_face:`|
+|`:(`|`:slightly_frowning_face:`|
+|`:P`|`:stuck_out_tongue:`|
+|`:D`|`:smiley:`|
+|`;)`|`:wink:`|
+|`(y)`|`:thumbsup:`|
+|`(n)`|`:thumbsdown:`|
+|`(on)`|`:bulb:`|
+|`(off)`|`:bulb: (off)`|
+|`(!)`|`:warning:`|
+|`(*)`|`:star:`|
+|`(*r)`|`:star: (red)`|
+|`(*g)`|`:star: (green)`|
+|`(*b)`|`:star: (blue)`|
+|`(*y)`|`:star: (yellow)`|
+|`(/)`|`:white_check_mark:`|
+|`(x)`|`:x:`|
+|`(i)`|`:information_source:`|
+|`(+)`|`:heavy_plus_sign:`|
+|`(-)`|`:heavy_minus_sign:`|
+|`(?)`|`:question:`|
+|`<3`|`:heart:`|
+|`</3`|`:broken_heart:`|
 
 ## Text Breaks
 

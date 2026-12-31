@@ -27,6 +27,7 @@ from pyparsing import (
 )
 
 from jira2markdown.markup.base import AbstractMarkup
+from jira2markdown.markup.emoticons import Emoticon
 from jira2markdown.markup.images import Image
 from jira2markdown.markup.links import Attachment, Link, Mention
 
@@ -51,6 +52,9 @@ class QuotedElement(AbstractMarkup):
         NON_ALPHANUMS = Regex(r"\W", flags=re.UNICODE)
         TOKEN = Literal(self.TOKEN) | Literal("{" + self.TOKEN + "}")
         IGNORE = White() + TOKEN | self.get_ignore_expr()
+        # The symbols in (*), (+) and (-) must not close the surrounding text effect.
+        if self.TOKEN in ("*", "+", "-"):
+            IGNORE = IGNORE | Regex(Emoticon.PATTERN)
         ELEMENT = Combine(
             TOKEN
             + (~White() & ~Char(self.TOKEN))

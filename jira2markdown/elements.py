@@ -4,6 +4,7 @@ from pyparsing import Forward, MatchFirst, ParseExpression
 
 from jira2markdown.markup.advanced import Code, Noformat, Panel
 from jira2markdown.markup.base import AbstractMarkup
+from jira2markdown.markup.emoticons import Emoticon
 from jira2markdown.markup.headings import Headings
 from jira2markdown.markup.images import Image
 from jira2markdown.markup.links import Attachment, Link, MailTo, Mention, Url
@@ -47,6 +48,7 @@ class MarkupElements(list):
                 Quote,
                 BlockQuote,
                 Panel,
+                Emoticon,
                 Bold,
                 Ndash,
                 Mdash,
